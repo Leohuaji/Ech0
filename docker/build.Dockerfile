@@ -3,6 +3,9 @@ FROM node:26-alpine AS frontend-builder
 
 WORKDIR /web
 
+# Use the npmmirror registry so builds work on mainland China servers.
+ENV npm_config_registry=https://registry.npmmirror.com
+
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 
 RUN npm install -g pnpm@12.16.1
@@ -14,6 +17,9 @@ COPY web/ .
 RUN pnpm run build --mode production
 
 FROM golang:1.27.4-alpine AS backend-builder
+
+# Use the goproxy.cn mirror so builds work on mainland China servers.
+ENV GOPROXY=https://goproxy.cn,direct
 
 RUN apk add --no-cache git ca-certificates gcc musl-dev
 
