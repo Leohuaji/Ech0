@@ -26,7 +26,8 @@
       leave-to-class="opacity-0 scale-95"
     >
       <PopoverPanel
-        class="absolute right-0 z-40 mt-2 w-60 origin-top-right rounded-[var(--radius-md)] bg-[var(--color-bg-muted)] ring-1 ring-[var(--color-border-subtle)] shadow-[var(--shadow-md)] p-2"
+        v-slot="{ close }"
+        class="absolute right-0 z-40 mt-2 w-72 origin-top-right rounded-[var(--radius-md)] bg-[var(--color-bg-muted)] ring-1 ring-[var(--color-border-subtle)] shadow-[var(--shadow-md)] p-2"
       >
         <div class="flex items-center gap-1.5 px-1 pt-0.5 pb-1.5 text-[var(--color-text-muted)]">
           <Share class="w-3 h-3" />
@@ -35,7 +36,7 @@
           </span>
         </div>
 
-        <div class="grid gap-1.5" :class="canSystemShare ? 'grid-cols-2' : 'grid-cols-1'">
+        <div class="grid gap-1.5" :class="canSystemShare ? 'grid-cols-3' : 'grid-cols-2'">
           <button v-if="canSystemShare" type="button" class="share-tile" @click="handleSystemShare">
             <Share class="w-4 h-4" />
             <span>{{ t('echoDetail.shareSystem') }}</span>
@@ -43,6 +44,10 @@
           <button type="button" class="share-tile" @click="handleCopyMarkdown">
             <Markdown class="w-4 h-4" />
             <span>{{ t('echoDetail.shareCopyMarkdown') }}</span>
+          </button>
+          <button type="button" class="share-tile" @click="openImageShare(close)">
+            <ImageIcon class="w-4 h-4" />
+            <span>{{ t('echoDetail.shareAsImage') }}</span>
           </button>
         </div>
 
@@ -69,6 +74,9 @@
       </PopoverPanel>
     </transition>
   </Popover>
+
+  <!-- Preview dialog: options, preview image, copy/download/system share. -->
+  <ShareImageDialog v-model="shareImageOpen" :echo="echo" />
 </template>
 
 <script setup lang="ts">
@@ -79,19 +87,28 @@ import Share from '@/components/icons/share.vue'
 import Link from '@/components/icons/link.vue'
 import Markdown from '@/components/icons/markdown.vue'
 import Clipboard from '@/components/icons/clipboard.vue'
+import ImageIcon from '@/components/icons/image.vue'
+import ShareImageDialog from '@/components/advanced/echo/cards/ShareImageDialog.vue'
 import { theToast } from '@/utils/toast'
 
+type Echo = App.Api.Ech0.Echo
+
 const props = defineProps<{
-  echoId: string
-  echoContent?: string
+  echo: Echo
 }>()
 
 const { t } = useI18n()
 
 const isShareAnimating = ref(false)
 const linkJustCopied = ref(false)
+const shareImageOpen = ref(false)
 
-const shareUrl = computed(() => `${window.location.origin}/echo/${props.echoId}`)
+const openImageShare = (close: () => void) => {
+  close()
+  shareImageOpen.value = true
+}
+
+const shareUrl = computed(() => `${window.location.origin}/echo/${props.echo.id}`)
 
 const canSystemShare = computed(() => typeof navigator !== 'undefined' && !!navigator.share)
 
@@ -120,7 +137,7 @@ const handleCopyLink = async () => {
 }
 
 const handleCopyMarkdown = async () => {
-  const body = (props.echoContent ?? '').trim()
+  const body = (props.echo.content ?? '').trim()
   const quoted = body
     ? body
         .split('\n')
@@ -140,7 +157,7 @@ const handleSystemShare = async () => {
   try {
     await navigator.share({
       title: t('echoDetail.shareSuffix'),
-      text: props.echoContent ?? '',
+      text: props.echo.content ?? '',
       url: shareUrl.value,
     })
   } catch {}

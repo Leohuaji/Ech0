@@ -21,7 +21,7 @@
       </span>
       <div class="echo-meta-actions">
         <TheEchoReactions :echo="props.echo" />
-        <TheShareEchoPanel :echo-id="props.echo.id" :echo-content="props.echo.content" />
+        <TheShareEchoPanel :echo="props.echo" />
       </div>
     </div>
   </div>

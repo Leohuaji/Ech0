@@ -34,7 +34,18 @@
         <Lock class="w-4 h-4" />
       </div>
 
-      <EchoActionMenu v-else-if="userStore.isLogin" :echo="props.echo" />
+      <button
+        v-else-if="!userStore.isLogin"
+        type="button"
+        class="w-7 h-7 mr-2 flex items-center justify-center bg-[var(--color-bg-surface)] ring-1 ring-[var(--color-border-subtle)] ring-inset rounded-full shadow-sm transition-shadow duration-150 hover:shadow-md focus:outline-none"
+        :aria-label="t('commentSection.publishComment')"
+        v-tooltip="t('commentSection.publishComment')"
+        @click="handleOpenComment(echo.id)"
+      >
+        <Comments class="w-4 h-4" aria-hidden="true" />
+      </button>
+
+      <EchoActionMenu v-else :echo="props.echo" />
     </div>
 
     <div class="timeline-content">
@@ -86,6 +97,7 @@ import { getEchoFilesBy, isContentLeadingEcho } from '@/utils/echo'
 import { formatDate } from '@/utils/other'
 import { useI18n } from 'vue-i18n'
 import EchoActionMenu from '@/components/advanced/echo/EchoActionMenu.vue'
+import Comments from '@/components/icons/comments.vue'
 
 const TheMediaPlayer = defineAsyncComponent(
   () => import('@/components/advanced/media/TheMediaPlayer.vue'),
@@ -115,6 +127,16 @@ const handleExpandEcho = (echoId: string) => {
   router.push({
     name: 'echo',
     params: { echoId: echoId },
+  })
+}
+
+// Guests have no action menu; the round button opens the detail page with the
+// comment composer already expanded.
+const handleOpenComment = (echoId: string) => {
+  router.push({
+    name: 'echo',
+    params: { echoId: echoId },
+    query: { comment: '1' },
   })
 }
 </script>

@@ -677,8 +677,20 @@ const submitComment = async () => {
   }
 }
 
-onMounted(() => {
-  loadData()
+// Opened from an echo card's comment button (`?comment=1`): expand the composer
+// and bring it into view once the form meta has loaded, since comments may be
+// closed for this echo.
+const openComposerFromQuery = async () => {
+  if (String(route.query.comment ?? '') !== '1') return
+  if (readOnly || commentsClosed.value) return
+  commentFormExpanded.value = true
+  await nextTick()
+  document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+onMounted(async () => {
+  await loadData()
+  await openComposerFromQuery()
 })
 
 watch(

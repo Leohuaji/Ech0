@@ -12,9 +12,16 @@ import (
 	"sync"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/term"
 )
 
 var LightDark = sync.OnceValue(func() lipgloss.LightDarkFunc {
+	// When stdio is not a TTY (pipes, redirected output, Windows services)
+	// skip the terminal background query: on Windows it opens CONIN$/CONOUT$
+	// and can block forever. Assume dark background instead.
+	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
+		return lipgloss.LightDark(true)
+	}
 	return lipgloss.LightDark(lipgloss.HasDarkBackground(os.Stdin, os.Stdout))
 })
 
